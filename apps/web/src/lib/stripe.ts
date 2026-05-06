@@ -9,12 +9,12 @@ export const PRICE_REGENERATE_CENTS = parseInt(process.env.PRICE_REGENERATE_CENT
 
 export async function createCheckoutSession({
   email,
-  generationId,
+  downloadToken,
   amountCents,
   isReturning,
 }: {
   email?: string;
-  generationId: string;
+  downloadToken: string;
   amountCents: number;
   isReturning: boolean;
 }) {
@@ -38,8 +38,8 @@ export async function createCheckoutSession({
         },
       },
     ],
-    metadata: { generationId },
-    success_url: `${appUrl}/download/${generationId}?session_id={CHECKOUT_SESSION_ID}`,
+    metadata: { downloadToken },
+    success_url: `${appUrl}/download/${downloadToken}`,
     cancel_url: `${appUrl}/create?cancelled=1`,
   });
   return session;

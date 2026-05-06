@@ -76,12 +76,16 @@ export default function CreatePage() {
         body: JSON.stringify({ cvData, coverLetterData, email: email || undefined, theme }),
       });
       const data = await res.json();
+      if (!res.ok) {
+        alert(`Error: ${data.error ?? 'Generation failed. Please try again.'}`);
+        return;
+      }
       if (data.checkoutUrl) {
         setCheckoutUrl(data.checkoutUrl);
         setPreviewHtml(data.previewHtml);
       }
-    } catch {
-      alert('Generation failed. Please try again.');
+    } catch (err) {
+      alert('Network error. Please try again.');
     } finally {
       setGenerating(false);
     }
@@ -160,6 +164,30 @@ export default function CreatePage() {
           </a>
         )}
       </aside>
+
+      {/* Preview panel */}
+      {previewHtml && (
+        <div className="w-[480px] bg-gray-100 border-l border-gray-200 flex flex-col">
+          <div className="px-4 py-3 bg-white border-b border-gray-200 flex items-center justify-between">
+            <span className="text-sm font-medium text-gray-700">Preview <span className="text-xs text-gray-400 font-normal">(watermarked)</span></span>
+            {checkoutUrl && (
+              <a
+                href={checkoutUrl}
+                style={{ backgroundColor: selectedTheme.color }}
+                className="text-white text-xs px-3 py-1.5 rounded-lg font-semibold hover:opacity-90 transition-opacity"
+              >
+                Pay & Download →
+              </a>
+            )}
+          </div>
+          <iframe
+            srcDoc={previewHtml}
+            className="flex-1 w-full"
+            style={{ border: 'none' }}
+            title="CV Preview"
+          />
+        </div>
+      )}
 
       {/* Chat */}
       <main className="flex-1 flex flex-col">

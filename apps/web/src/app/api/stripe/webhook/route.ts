@@ -16,10 +16,10 @@ export async function POST(req: NextRequest) {
   }
 
   if (event.type === 'checkout.session.completed') {
-    const session = event.data.object as unknown as { metadata: { generationId: string }; customer: string; payment_intent: string };
-    const { generationId } = session.metadata;
+    const session = event.data.object as unknown as { metadata: { downloadToken: string }; customer: string; payment_intent: string };
+    const { downloadToken } = session.metadata;
 
-    const generation = await prisma.generation.findUnique({ where: { id: generationId } });
+    const generation = await prisma.generation.findUnique({ where: { downloadToken } });
     if (!generation) return NextResponse.json({ received: true });
 
     const { cvData, coverLetterData } = generation.cvDataJson as { cvData: CVData; coverLetterData?: CoverLetterData };
@@ -45,7 +45,7 @@ export async function POST(req: NextRequest) {
 
     // Mark generation as paid and store PDFs as base64 in htmlContent
     await prisma.generation.update({
-      where: { id: generationId },
+      where: { downloadToken },
       data: {
         isPaid: true,
         stripePaymentId: session.payment_intent as string,

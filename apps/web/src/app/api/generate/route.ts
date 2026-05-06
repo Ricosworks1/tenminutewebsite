@@ -43,10 +43,10 @@ export async function POST(req: NextRequest) {
       },
     });
 
-    // Create Stripe checkout session
+    // Create Stripe checkout session (success URL uses downloadToken, not id)
     const stripeSession = await createCheckoutSession({
       email: email ?? undefined,
-      generationId: generation.id,
+      downloadToken: generation.downloadToken,
       amountCents,
       isReturning,
     });
