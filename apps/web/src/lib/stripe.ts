@@ -18,7 +18,7 @@ export async function createCheckoutSession({
   amountCents: number;
   isReturning: boolean;
 }) {
-  const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? 'https://tenminutecv.company';
+  const appUrl = (process.env.NEXT_PUBLIC_APP_URL ?? 'https://tenminutecv.company').trim();
   const key = process.env.STRIPE_SECRET_KEY;
   if (!key) throw new Error('STRIPE_SECRET_KEY not set');
 
