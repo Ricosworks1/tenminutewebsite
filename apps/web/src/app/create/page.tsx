@@ -32,8 +32,10 @@ export default function CreatePage() {
   const [cvData, setCvData] = useState<object | null>(null);
   const [coverLetterData, setCoverLetterData] = useState<object | null>(null);
   const [checkoutUrl, setCheckoutUrl] = useState<string | null>(null);
+  const [downloadToken, setDownloadToken] = useState<string | null>(null);
   const [previewHtml, setPreviewHtml] = useState<string | null>(null);
   const [generating, setGenerating] = useState(false);
+  const [checkingOut, setCheckingOut] = useState(false);
   const [generateError, setGenerateError] = useState<string | null>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
 
@@ -86,14 +88,37 @@ export default function CreatePage() {
         setGenerateError(data.error ?? 'Generation failed. Please try again.');
         return;
       }
-      if (data.checkoutUrl) {
-        setCheckoutUrl(data.checkoutUrl);
-        setPreviewHtml(data.previewHtml);
-      }
+      setPreviewHtml(data.previewHtml);
+      setDownloadToken(data.downloadToken);
     } catch {
       setGenerateError('Network error. Please try again.');
     } finally {
       setGenerating(false);
+    }
+  }
+
+  async function goToCheckout() {
+    if (!downloadToken || checkingOut) return;
+    setCheckingOut(true);
+    try {
+      const res = await fetch('/api/checkout', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ downloadToken }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        alert(data.error ?? 'Checkout failed. Please try again.');
+        return;
+      }
+      if (data.checkoutUrl) {
+        setCheckoutUrl(data.checkoutUrl);
+        window.location.href = data.checkoutUrl;
+      }
+    } catch {
+      alert('Network error. Please try again.');
+    } finally {
+      setCheckingOut(false);
     }
   }
 
@@ -200,14 +225,17 @@ export default function CreatePage() {
             </div>
           )}
 
-          {isPreviewed && checkoutUrl && (
-            <a
-              href={checkoutUrl}
+          {isPreviewed && (
+            <button
+              onClick={goToCheckout}
+              disabled={checkingOut}
               style={{ backgroundColor: accentColor }}
-              className="block w-full text-white py-3 rounded-xl font-semibold text-sm hover:opacity-90 transition-opacity text-center"
+              className="w-full text-white py-3 rounded-xl font-semibold text-sm hover:opacity-90 transition-opacity disabled:opacity-50 flex items-center justify-center gap-2"
             >
-              Pay $5 — Download PDF
-            </a>
+              {checkingOut ? (
+                <><span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />Opening checkout…</>
+              ) : 'Pay $5 — Download PDF'}
+            </button>
           )}
         </div>
       </aside>
@@ -299,15 +327,14 @@ export default function CreatePage() {
               <span className="text-sm font-medium text-gray-800">Preview</span>
               <span className="ml-2 text-xs text-gray-400 bg-gray-100 px-2 py-0.5 rounded">watermarked</span>
             </div>
-            {checkoutUrl && (
-              <a
-                href={checkoutUrl}
-                style={{ backgroundColor: accentColor }}
-                className="text-white text-xs px-3 py-1.5 rounded-lg font-semibold hover:opacity-90 transition-opacity"
-              >
-                Pay $5 →
-              </a>
-            )}
+            <button
+              onClick={goToCheckout}
+              disabled={checkingOut}
+              style={{ backgroundColor: accentColor }}
+              className="text-white text-xs px-3 py-1.5 rounded-lg font-semibold hover:opacity-90 transition-opacity disabled:opacity-50"
+            >
+              {checkingOut ? 'Opening…' : 'Pay $5 →'}
+            </button>
           </div>
           <iframe
             srcDoc={previewHtml}

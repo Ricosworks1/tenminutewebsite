@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@tenminutecv/database';
 import { buildCVHtml, buildCoverLetterHtml, getTheme, CVData, CoverLetterData, ThemeName } from '@tenminutecv/cv-engine';
-import { createCheckoutSession, PRICE_BUNDLE_CENTS, PRICE_REGENERATE_CENTS } from '@/lib/stripe';
+import { PRICE_BUNDLE_CENTS, PRICE_REGENERATE_CENTS } from '@/lib/stripe';
 
 // Claude outputs a simple flat JSON; this maps it to the CVData structure the template expects
 function toCVData(raw: Record<string, unknown>, themeName: ThemeName): CVData {
@@ -39,7 +39,7 @@ function toCVData(raw: Record<string, unknown>, themeName: ThemeName): CVData {
     languages: langs.map(l =>
       typeof l === 'string'
         ? { language: l, level: 'Professional' as const }
-        : { language: String((l as Record<string,unknown>).language ?? l), level: ((l as Record<string,unknown>).level ?? 'Professional') as 'Native' | 'Professional' | 'Basic' }
+        : { language: String((l as Record<string, unknown>).language ?? l), level: ((l as Record<string, unknown>).level ?? 'Professional') as 'Native' | 'Professional' | 'Basic' }
     ),
     theme: themeName,
   };
@@ -58,7 +58,7 @@ function toCoverLetterData(raw: Record<string, unknown>, cvRaw: Record<string, u
     companyName: raw.targetCompany ? String(raw.targetCompany) : undefined,
     jobTitle: String(raw.targetRole ?? ''),
     jobDescription: '',
-    paragraphs: (raw.highlights as string[] | undefined)?.map(h => h) ?? [],
+    paragraphs: (raw.highlights as string[] | undefined) ?? [],
     theme: themeName,
   };
 }
@@ -88,35 +88,26 @@ export async function POST(req: NextRequest) {
     const isReturning = !!user?.stripeCustomerId;
     const amountCents = isReturning ? PRICE_REGENERATE_CENTS : PRICE_BUNDLE_CENTS;
 
-    // Create or find user
     if (email && !user) {
       user = await prisma.user.create({ data: { email } });
     }
 
-    // Store generation record (unpaid)
+    // Store generation record (unpaid) — Stripe checkout created separately on demand
     const generation = await prisma.generation.create({
       data: {
         userId: user?.id,
         anonymousEmail: !user && email ? email : undefined,
         type: coverLetterData ? 'BUNDLE' : 'RESUME',
-        cvDataJson: { cvData, coverLetterData } as object,
+        cvDataJson: { cvData: rawCvData, coverLetterData: rawCl } as object,
         htmlContent: cvHtml,
-        theme: theme ?? 'classic',
+        theme: themeName,
         amountCents,
       },
     });
 
-    // Create Stripe checkout session (success URL uses downloadToken, not id)
-    const stripeSession = await createCheckoutSession({
-      email: email ?? undefined,
-      downloadToken: generation.downloadToken,
-      amountCents,
-      isReturning,
-    });
-
     return NextResponse.json({
       generationId: generation.id,
-      checkoutUrl: stripeSession.url,
+      downloadToken: generation.downloadToken,
       previewHtml: cvHtml,
       previewCoverLetterHtml: clHtml,
       amountCents,
