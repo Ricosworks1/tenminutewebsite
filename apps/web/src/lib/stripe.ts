@@ -30,6 +30,7 @@ export async function createCheckoutSession({
   const params = new URLSearchParams({
     'payment_method_types[0]': 'card',
     mode: 'payment',
+    customer_creation: 'always',
     'line_items[0][quantity]': '1',
     'line_items[0][price_data][currency]': 'usd',
     'line_items[0][price_data][unit_amount]': String(amountCents),

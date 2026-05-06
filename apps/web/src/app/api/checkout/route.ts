@@ -10,15 +10,17 @@ export async function POST(req: NextRequest) {
     const generation = await prisma.generation.findUnique({ where: { downloadToken } });
     if (!generation) return NextResponse.json({ error: 'Not found' }, { status: 404 });
 
-    const email = generation.userId
-      ? (await prisma.user.findUnique({ where: { id: generation.userId } }))?.email
-      : generation.anonymousEmail ?? undefined;
+    const user = generation.userId
+      ? await prisma.user.findUnique({ where: { id: generation.userId } })
+      : null;
+    const email = user?.email ?? generation.anonymousEmail ?? undefined;
+    const isReturning = !!user?.stripeCustomerId;
 
     const session = await createCheckoutSession({
-      email: email ?? undefined,
+      email,
       downloadToken,
       amountCents: generation.amountCents ?? 500,
-      isReturning: false,
+      isReturning,
     });
 
     return NextResponse.json({ checkoutUrl: session.url });
