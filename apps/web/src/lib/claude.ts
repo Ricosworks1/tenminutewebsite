@@ -3,9 +3,7 @@ import { SYSTEM_PROMPT } from '@tenminutecv/cv-engine';
 
 const oauthToken = process.env.CLAUDE_CODE_OAUTH_TOKEN;
 const apiKey = process.env.ANTHROPIC_API_KEY;
-const anthropic = oauthToken && !apiKey
-  ? new Anthropic({ authToken: oauthToken })
-  : new Anthropic({ apiKey });
+const anthropic = new Anthropic({ apiKey: apiKey ?? oauthToken });
 
 export interface Message {
   role: 'user' | 'assistant';
