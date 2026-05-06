@@ -1,0 +1,22 @@
+{
+  "name": "@tenminutecv/mcp-server",
+  "version": "1.0.0",
+  "private": true,
+  "bin": {
+    "tenminutecv-mcp": "./dist/index.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch",
+    "start": "node dist/index.js"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.39.0",
+    "@modelcontextprotocol/sdk": "^1.0.0",
+    "@tenminutecv/cv-engine": "*"
+  },
+  "devDependencies": {
+    "typescript": "^5.4.0",
+    "@types/node": "^20.0.0"
+  }
+}

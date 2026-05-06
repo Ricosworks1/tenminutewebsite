@@ -1,0 +1,21 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@import url('https://fonts.googleapis.com/css2?family=Source+Sans+Pro:wght@300;400;600;700&display=swap');
+
+:root {
+  --accent: #b43232;
+}
+
+body {
+  font-family: 'Source Sans Pro', sans-serif;
+}
+
+.chat-bubble-user {
+  @apply bg-gray-100 rounded-2xl rounded-tr-sm px-4 py-3 max-w-[80%] ml-auto text-gray-800;
+}
+
+.chat-bubble-ai {
+  @apply bg-white border border-gray-200 rounded-2xl rounded-tl-sm px-4 py-3 max-w-[80%] text-gray-800 shadow-sm;
+}
