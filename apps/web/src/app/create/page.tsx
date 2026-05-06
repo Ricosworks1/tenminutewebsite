@@ -1,5 +1,6 @@
 'use client';
 import { useState, useRef, useEffect } from 'react';
+import Link from 'next/link';
 import ReactMarkdown from 'react-markdown';
 import { ThemeName } from '@tenminutecv/cv-engine';
 
@@ -192,6 +193,12 @@ export default function CreatePage() {
               Preview generated
             </div>
           </div>
+        </div>
+
+        {/* Footer links */}
+        <div className="px-5 pb-2 flex gap-3 justify-center">
+          <Link href="/terms" className="text-[10px] text-gray-400 hover:text-gray-600">Terms</Link>
+          <Link href="/privacy" className="text-[10px] text-gray-400 hover:text-gray-600">Privacy</Link>
         </div>
 
         {/* Bottom CTA */}

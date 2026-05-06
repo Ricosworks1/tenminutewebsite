@@ -11,7 +11,7 @@ export default function Home() {
     <main className="min-h-screen bg-white">
       {/* Nav */}
       <nav className="border-b border-gray-100 px-8 py-4 flex justify-between items-center">
-        <span className="font-light text-2xl tracking-wide">TenMinuteCV<span className="text-[#b43232]">.</span>io</span>
+        <span className="font-light text-2xl tracking-wide">TenMinuteCV<span className="text-[#b43232]">.</span></span>
         <Link href="/create" className="bg-[#b43232] text-white px-5 py-2 rounded-lg text-sm font-semibold hover:bg-[#9a2a2a] transition-colors">
           Build My CV
         </Link>
@@ -135,8 +135,10 @@ export default function Home() {
         </div>
       </section>
 
-      <footer className="border-t border-gray-100 py-8 text-center text-xs text-gray-400">
-        TenMinuteCV.io · Built with care
+      <footer className="border-t border-gray-100 py-8 text-center text-xs text-gray-400 space-x-4">
+        <span>TenMinuteCV · Built with care</span>
+        <Link href="/terms" className="hover:text-gray-600">Terms</Link>
+        <Link href="/privacy" className="hover:text-gray-600">Privacy</Link>
       </footer>
     </main>
   );
