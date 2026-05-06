@@ -20,7 +20,8 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({ reply: displayReply, cvData, coverLetterData });
   } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
     console.error('chat error', err);
-    return NextResponse.json({ error: 'Internal error' }, { status: 500 });
+    return NextResponse.json({ error: 'Internal error', detail: msg }, { status: 500 });
   }
 }
