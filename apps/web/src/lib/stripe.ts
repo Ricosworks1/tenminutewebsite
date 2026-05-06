@@ -18,8 +18,9 @@ export async function createCheckoutSession({
   amountCents: number;
   isReturning: boolean;
 }) {
-  const appUrl = process.env.NEXT_PUBLIC_APP_URL;
-  const key = process.env.STRIPE_SECRET_KEY!;
+  const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? 'https://tenminutecv.company';
+  const key = process.env.STRIPE_SECRET_KEY;
+  if (!key) throw new Error('STRIPE_SECRET_KEY not set');
 
   const productName = isReturning ? 'TenMinuteCV — New Generation' : 'TenMinuteCV — Full Package';
   const productDesc = isReturning

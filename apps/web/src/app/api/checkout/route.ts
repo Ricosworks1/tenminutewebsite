@@ -24,7 +24,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ checkoutUrl: session.url });
   } catch (err) {
     const detail = err instanceof Error ? err.message : String(err);
-    console.error('checkout error', err);
+    console.error('checkout error', detail, err);
     return NextResponse.json({ error: detail }, { status: 500 });
   }
 }
