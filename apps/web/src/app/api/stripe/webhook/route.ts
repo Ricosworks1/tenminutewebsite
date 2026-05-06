@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { stripe } from '@/lib/stripe';
 import { prisma } from '@tenminutecv/database';
-import { buildCVHtml, buildCoverLetterHtml, getTheme, CVData, CoverLetterData, ThemeName } from '@tenminutecv/cv-engine';
-import { htmlToPdf } from '@/lib/pdf';
+import { buildCVHtml, buildCoverLetterHtml, getTheme, ThemeName } from '@tenminutecv/cv-engine';
+import { toCVData, toCoverLetterData } from '@/lib/cv-mapper';
 
 export async function POST(req: NextRequest) {
   const body = await req.text();
@@ -11,49 +11,48 @@ export async function POST(req: NextRequest) {
   let event;
   try {
     event = stripe.webhooks.constructEvent(body, sig, process.env.STRIPE_WEBHOOK_SECRET!);
-  } catch (err) {
+  } catch {
     return NextResponse.json({ error: 'Webhook signature invalid' }, { status: 400 });
   }
 
   if (event.type === 'checkout.session.completed') {
-    const session = event.data.object as unknown as { metadata: { downloadToken: string }; customer: string; payment_intent: string };
+    const session = event.data.object as {
+      metadata: { downloadToken: string };
+      customer?: string;
+      payment_intent?: string;
+    };
     const { downloadToken } = session.metadata;
 
     const generation = await prisma.generation.findUnique({ where: { downloadToken } });
     if (!generation) return NextResponse.json({ received: true });
 
-    const { cvData, coverLetterData } = generation.cvDataJson as { cvData: CVData; coverLetterData?: CoverLetterData };
-    const theme = getTheme(generation.theme as ThemeName);
+    const { cvData: rawCvData, coverLetterData: rawCl } = generation.cvDataJson as {
+      cvData: Record<string, unknown>;
+      coverLetterData?: Record<string, unknown>;
+    };
+    const themeName = generation.theme as ThemeName;
+    const theme = getTheme(themeName);
 
-    // Generate final (unwatermarked) PDFs
+    const cvData = toCVData(rawCvData, themeName);
+    const clData = rawCl ? toCoverLetterData(rawCl, rawCvData, themeName) : undefined;
+
+    // Build unwatermarked HTML — fast, no Puppeteer
     const cvHtml = buildCVHtml(cvData, theme, false);
-    const cvPdf = await htmlToPdf(cvHtml);
+    const clHtml = clData ? buildCoverLetterHtml(clData, theme, false) : null;
 
-    let clPdf: Buffer | null = null;
-    if (coverLetterData) {
-      const clHtml = buildCoverLetterHtml(coverLetterData, theme, false);
-      clPdf = await htmlToPdf(clHtml);
-    }
-
-    // Update user stripe customer ID
     if (generation.userId && session.customer) {
       await prisma.user.update({
         where: { id: generation.userId },
-        data: { stripeCustomerId: session.customer as string },
+        data: { stripeCustomerId: session.customer },
       });
     }
 
-    // Mark generation as paid and store PDFs as base64 in htmlContent
     await prisma.generation.update({
       where: { downloadToken },
       data: {
         isPaid: true,
-        stripePaymentId: session.payment_intent as string,
-        htmlContent: JSON.stringify({
-          cvHtml,
-          cvPdf: cvPdf.toString('base64'),
-          clPdf: clPdf?.toString('base64') ?? null,
-        }),
+        stripePaymentId: session.payment_intent ?? null,
+        htmlContent: JSON.stringify({ cvHtml, clHtml }),
       },
     });
   }

@@ -36,7 +36,7 @@ export async function createCheckoutSession({
     'line_items[0][price_data][product_data][name]': productName,
     'line_items[0][price_data][product_data][description]': productDesc,
     'metadata[downloadToken]': downloadToken,
-    success_url: `${appUrl}/download/${downloadToken}`,
+    success_url: `${appUrl}/download/${downloadToken}?session_id={CHECKOUT_SESSION_ID}`,
     cancel_url: `${appUrl}/create?cancelled=1`,
   });
   if (email) params.set('customer_email', email);

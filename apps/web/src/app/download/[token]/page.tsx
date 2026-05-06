@@ -1,16 +1,87 @@
-import { prisma } from '@tenminutecv/database';
-import { notFound } from 'next/navigation';
+'use client';
+import { useEffect, useState } from 'react';
+import { useParams, useSearchParams } from 'next/navigation';
 
-export default async function DownloadPage({ params }: { params: { token: string } }) {
-  const generation = await prisma.generation.findUnique({
-    where: { downloadToken: params.token },
-    select: { isPaid: true, htmlContent: true },
-  });
+export default function DownloadPage() {
+  const params = useParams();
+  const searchParams = useSearchParams();
+  const token = params.token as string;
+  const sessionId = searchParams.get('session_id');
 
-  if (!generation || !generation.isPaid) return notFound();
+  const [state, setState] = useState<'loading' | 'ready' | 'notfound'>('loading');
+  const [hasCoverLetter, setHasCoverLetter] = useState(false);
+  const [attempts, setAttempts] = useState(0);
 
-  const { clPdf } = JSON.parse(generation.htmlContent) as { clPdf: string | null };
-  const base = `/api/download/${params.token}`;
+  useEffect(() => {
+    let cancelled = false;
+
+    async function check() {
+      try {
+        const url = `/api/payment/status?token=${token}${sessionId ? `&session_id=${sessionId}` : ''}`;
+        const res = await fetch(url);
+        if (res.status === 404) {
+          if (!cancelled) setState('notfound');
+          return;
+        }
+        const data = await res.json() as { ready: boolean; hasCoverLetter: boolean };
+        if (data.ready) {
+          if (!cancelled) {
+            setHasCoverLetter(data.hasCoverLetter);
+            setState('ready');
+          }
+          return;
+        }
+        // Not ready yet — retry up to 15 times (30s)
+        if (attempts < 15) {
+          setTimeout(() => {
+            if (!cancelled) setAttempts(a => a + 1);
+          }, 2000);
+        } else {
+          if (!cancelled) setState('notfound');
+        }
+      } catch {
+        if (attempts < 15) {
+          setTimeout(() => {
+            if (!cancelled) setAttempts(a => a + 1);
+          }, 2000);
+        }
+      }
+    }
+
+    check();
+    return () => { cancelled = true; };
+  }, [token, sessionId, attempts]);
+
+  const base = `/api/download/${token}`;
+
+  if (state === 'loading') {
+    return (
+      <main className="min-h-screen bg-gray-50 flex flex-col items-center justify-center p-8">
+        <div className="bg-white rounded-2xl shadow-lg p-10 max-w-md w-full text-center">
+          <div className="flex justify-center mb-4">
+            <span className="w-8 h-8 border-4 border-gray-200 border-t-gray-800 rounded-full animate-spin" />
+          </div>
+          <h1 className="text-xl font-semibold mb-2">Confirming your payment…</h1>
+          <p className="text-gray-500 text-sm">This usually takes just a second.</p>
+        </div>
+      </main>
+    );
+  }
+
+  if (state === 'notfound') {
+    return (
+      <main className="min-h-screen bg-gray-50 flex flex-col items-center justify-center p-8">
+        <div className="bg-white rounded-2xl shadow-lg p-10 max-w-md w-full text-center">
+          <div className="text-4xl mb-4">⚠️</div>
+          <h1 className="text-xl font-semibold mb-2">Payment not found</h1>
+          <p className="text-gray-500 text-sm mb-6">
+            If you just paid, it may take a moment. Please check your email or{' '}
+            <a href="/create" className="underline">start over</a>.
+          </p>
+        </div>
+      </main>
+    );
+  }
 
   return (
     <main className="min-h-screen bg-gray-50 flex flex-col items-center justify-center p-8">
@@ -32,7 +103,7 @@ export default async function DownloadPage({ params }: { params: { token: string
           >
             Download CV (HTML)
           </a>
-          {clPdf && (
+          {hasCoverLetter && (
             <a
               href={`${base}?file=cl-pdf`}
               className="block w-full bg-gray-800 text-white py-3 rounded-xl font-semibold hover:bg-gray-700 transition-colors"
