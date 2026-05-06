@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { chat, extractJsonBlock, Message } from '@/lib/claude';
+import { extractJsonBlock, Message } from '@/lib/claude';
 
 export async function POST(req: NextRequest) {
   try {
@@ -8,7 +8,29 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'messages required' }, { status: 400 });
     }
 
-    const reply = await chat(messages);
+    const chatServerUrl = process.env.CHAT_SERVER_URL;
+    const chatServerToken = process.env.CHAT_SERVER_TOKEN;
+
+    if (!chatServerUrl) {
+      return NextResponse.json({ error: 'Chat server not configured' }, { status: 503 });
+    }
+
+    const upstream = await fetch(`${chatServerUrl}/chat`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        ...(chatServerToken ? { Authorization: `Bearer ${chatServerToken}` } : {}),
+      },
+      body: JSON.stringify({ messages }),
+    });
+
+    if (!upstream.ok) {
+      const err = await upstream.text();
+      console.error('chat-server error:', err);
+      return NextResponse.json({ error: 'Upstream error' }, { status: 502 });
+    }
+
+    const { reply } = await upstream.json() as { reply: string };
 
     const cvData = extractJsonBlock(reply, 'cvdata');
     const coverLetterData = extractJsonBlock(reply, 'coverletterdata');
@@ -20,8 +42,7 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({ reply: displayReply, cvData, coverLetterData });
   } catch (err) {
-    const msg = err instanceof Error ? err.message : String(err);
-    console.error('chat error', err);
-    return NextResponse.json({ error: 'Internal error', detail: msg }, { status: 500 });
+    console.error('chat route error:', err);
+    return NextResponse.json({ error: 'Internal error' }, { status: 500 });
   }
 }
