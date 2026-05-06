@@ -19,28 +19,40 @@ export async function createCheckoutSession({
   isReturning: boolean;
 }) {
   const appUrl = process.env.NEXT_PUBLIC_APP_URL;
-  const session = await stripe.checkout.sessions.create({
-    payment_method_types: ['card'],
+  const key = process.env.STRIPE_SECRET_KEY!;
+
+  const productName = isReturning ? 'TenMinuteCV — New Generation' : 'TenMinuteCV — Full Package';
+  const productDesc = isReturning
+    ? 'New CV + cover letter generation'
+    : 'CV + cover letter (PDF, lifetime access)';
+
+  const params = new URLSearchParams({
+    'payment_method_types[0]': 'card',
     mode: 'payment',
-    customer_email: email,
-    line_items: [
-      {
-        quantity: 1,
-        price_data: {
-          currency: 'usd',
-          unit_amount: amountCents,
-          product_data: {
-            name: isReturning ? 'TenMinuteCV — New Generation' : 'TenMinuteCV — Full Package',
-            description: isReturning
-              ? 'New CV + cover letter generation'
-              : 'CV + cover letter (resume + cover letter PDF, lifetime access)',
-          },
-        },
-      },
-    ],
-    metadata: { downloadToken },
+    'line_items[0][quantity]': '1',
+    'line_items[0][price_data][currency]': 'usd',
+    'line_items[0][price_data][unit_amount]': String(amountCents),
+    'line_items[0][price_data][product_data][name]': productName,
+    'line_items[0][price_data][product_data][description]': productDesc,
+    'metadata[downloadToken]': downloadToken,
     success_url: `${appUrl}/download/${downloadToken}`,
     cancel_url: `${appUrl}/create?cancelled=1`,
   });
-  return session;
+  if (email) params.set('customer_email', email);
+
+  const res = await fetch('https://api.stripe.com/v1/checkout/sessions', {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${key}`,
+      'Content-Type': 'application/x-www-form-urlencoded',
+    },
+    body: params.toString(),
+  });
+
+  if (!res.ok) {
+    const err = await res.json() as { error?: { message?: string } };
+    throw new Error(err?.error?.message ?? `Stripe error ${res.status}`);
+  }
+
+  return res.json() as Promise<{ url: string; id: string }>;
 }
