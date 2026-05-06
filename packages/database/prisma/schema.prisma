@@ -24,7 +24,7 @@ model Generation {
   type            GenType
   cvDataJson      Json
   htmlContent     String
-  downloadToken   String    @unique @default(cuid())
+  downloadToken   String    @unique @default(uuid())
   isPaid          Boolean   @default(false)
   stripePaymentId String?
   amountCents     Int?

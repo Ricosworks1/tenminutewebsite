@@ -4,15 +4,13 @@ import { notFound } from 'next/navigation';
 export default async function DownloadPage({ params }: { params: { token: string } }) {
   const generation = await prisma.generation.findUnique({
     where: { downloadToken: params.token },
+    select: { isPaid: true, htmlContent: true },
   });
 
   if (!generation || !generation.isPaid) return notFound();
 
-  const { cvHtml, cvPdf, clPdf } = JSON.parse(generation.htmlContent) as {
-    cvHtml: string;
-    cvPdf: string;
-    clPdf: string | null;
-  };
+  const { clPdf } = JSON.parse(generation.htmlContent) as { clPdf: string | null };
+  const base = `/api/download/${params.token}`;
 
   return (
     <main className="min-h-screen bg-gray-50 flex flex-col items-center justify-center p-8">
@@ -23,23 +21,20 @@ export default async function DownloadPage({ params }: { params: { token: string
 
         <div className="space-y-3">
           <a
-            href={`data:application/pdf;base64,${cvPdf}`}
-            download="CV.pdf"
+            href={`${base}?file=cv-pdf`}
             className="block w-full bg-[#b43232] text-white py-3 rounded-xl font-semibold hover:bg-[#9a2a2a] transition-colors"
           >
             Download CV (PDF)
           </a>
           <a
-            href={`data:text/html;charset=utf-8,${encodeURIComponent(cvHtml)}`}
-            download="CV.html"
+            href={`${base}?file=cv-html`}
             className="block w-full border border-gray-200 text-gray-700 py-3 rounded-xl font-semibold hover:bg-gray-50 transition-colors"
           >
             Download CV (HTML)
           </a>
           {clPdf && (
             <a
-              href={`data:application/pdf;base64,${clPdf}`}
-              download="CoverLetter.pdf"
+              href={`${base}?file=cl-pdf`}
               className="block w-full bg-gray-800 text-white py-3 rounded-xl font-semibold hover:bg-gray-700 transition-colors"
             >
               Download Cover Letter (PDF)
