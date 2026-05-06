@@ -1,0 +1,10 @@
+{
+  "framework": "nextjs",
+  "installCommand": "npm install && npx prisma generate --schema=packages/database/prisma/schema.prisma",
+  "buildCommand": "cd packages/cv-engine && npx tsc && cd ../.. && cd apps/web && npx next build",
+  "outputDirectory": "apps/web/.next",
+  "functions": {
+    "apps/web/src/app/api/stripe/webhook/route.ts": { "maxDuration": 60 },
+    "apps/web/src/app/api/generate/route.ts": { "maxDuration": 60 }
+  }
+}

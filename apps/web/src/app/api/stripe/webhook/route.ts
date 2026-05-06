@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { stripe } from '@/lib/stripe';
 import { prisma } from '@tenminutecv/database';
-import { buildCVHtml, buildCoverLetterHtml, getTheme, htmlToPdf, CVData, CoverLetterData, ThemeName } from '@tenminutecv/cv-engine';
+import { buildCVHtml, buildCoverLetterHtml, getTheme, CVData, CoverLetterData, ThemeName } from '@tenminutecv/cv-engine';
+import { htmlToPdf } from '@/lib/pdf';
 
 export async function POST(req: NextRequest) {
   const body = await req.text();
