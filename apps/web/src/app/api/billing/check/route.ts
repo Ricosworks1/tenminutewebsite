@@ -1,8 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { prisma } from '@tenminutecv/database';
-import { createCheckoutSession, PRICE_BUNDLE_CENTS, PRICE_REGENERATE_CENTS } from '@/lib/stripe';
+import { prisma } from '@tenminutewebsite/database';
+import { createSetupCheckoutSession, PRICE_SETUP_CENTS } from '@/lib/stripe';
 
-// Called by the MCP server to enforce billing
 export async function POST(req: NextRequest) {
   const authHeader = req.headers.get('authorization');
   const apiKey = authHeader?.replace('Bearer ', '');
@@ -15,30 +14,25 @@ export async function POST(req: NextRequest) {
     ? await prisma.user.findUnique({ where: { id: keyRecord.userId } })
     : null;
 
-  const isReturning = !!(user?.stripeCustomerId);
-  const amountCents = isReturning ? PRICE_REGENERATE_CENTS : PRICE_BUNDLE_CENTS;
-
   const generation = await prisma.generation.create({
     data: {
       userId: user?.id,
-      type: 'BUNDLE',
-      cvDataJson: {},
+      anonymousEmail: keyRecord.email,
+      websiteDataJson: {},
       htmlContent: '',
-      theme: 'classic',
-      amountCents,
+      theme: 'minimal',
+      amountCents: PRICE_SETUP_CENTS,
     },
   });
 
-  const stripeSession = await createCheckoutSession({
+  const stripeSession = await createSetupCheckoutSession({
     email: keyRecord.email,
-    generationId: generation.id,
-    amountCents,
-    isReturning,
+    downloadToken: generation.downloadToken,
   });
 
   return NextResponse.json({
     generationId: generation.id,
     checkoutUrl: stripeSession.url,
-    amountCents,
+    amountCents: PRICE_SETUP_CENTS,
   });
 }

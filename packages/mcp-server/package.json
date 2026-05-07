@@ -1,5 +1,5 @@
 {
-  "name": "@tenminutecv/mcp-server",
+  "name": "@tenminutewebsite/mcp-server",
   "version": "1.0.0",
   "private": true,
   "bin": {
@@ -13,7 +13,7 @@
   "dependencies": {
     "@anthropic-ai/sdk": "^0.39.0",
     "@modelcontextprotocol/sdk": "^1.0.0",
-    "@tenminutecv/cv-engine": "*"
+    "@tenminutewebsite/website-engine": "*"
   },
   "devDependencies": {
     "typescript": "^5.4.0",

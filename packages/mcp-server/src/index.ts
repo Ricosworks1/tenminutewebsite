@@ -18,7 +18,7 @@ import {
   ThemeName,
   CVData,
   CoverLetterData,
-} from '@tenminutecv/cv-engine';
+} from '@tenminutewebsite/website-engine';
 import {
   createSession,
   getSession,

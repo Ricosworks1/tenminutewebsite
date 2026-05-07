@@ -1,4 +1,4 @@
-import { CVData, CoverLetterData, ThemeName } from '@tenminutecv/cv-engine';
+import { CVData, CoverLetterData, ThemeName } from '@tenminutewebsite/website-engine';
 
 export interface Message {
   role: 'user' | 'assistant';
