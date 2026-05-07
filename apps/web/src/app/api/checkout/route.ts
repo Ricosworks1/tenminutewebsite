@@ -1,10 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { prisma } from '@tenminutecv/database';
-import { createCheckoutSession } from '@/lib/stripe';
+import { prisma } from '@tenminutewebsite/database';
+import { createSetupCheckoutSession } from '@/lib/stripe';
 
 export async function POST(req: NextRequest) {
   try {
-    const { downloadToken } = await req.json() as { downloadToken: string };
+    const { downloadToken, plan } = await req.json() as {
+      downloadToken: string;
+      plan?: 'BASIC' | 'DATABASE' | 'FULL';
+    };
     if (!downloadToken) return NextResponse.json({ error: 'downloadToken required' }, { status: 400 });
 
     const generation = await prisma.generation.findUnique({ where: { downloadToken } });
@@ -14,14 +17,8 @@ export async function POST(req: NextRequest) {
       ? await prisma.user.findUnique({ where: { id: generation.userId } })
       : null;
     const email = user?.email ?? generation.anonymousEmail ?? undefined;
-    const isReturning = !!user?.stripeCustomerId;
 
-    const session = await createCheckoutSession({
-      email,
-      downloadToken,
-      amountCents: generation.amountCents ?? 500,
-      isReturning,
-    });
+    const session = await createSetupCheckoutSession({ email, downloadToken, plan });
 
     return NextResponse.json({ checkoutUrl: session.url });
   } catch (err) {

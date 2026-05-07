@@ -1,47 +1,39 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { prisma } from '@tenminutecv/database';
-import { buildCVHtml, buildCoverLetterHtml, getTheme, ThemeName } from '@tenminutecv/cv-engine';
-import { PRICE_BUNDLE_CENTS, PRICE_REGENERATE_CENTS } from '@/lib/stripe';
-import { toCVData, toCoverLetterData } from '@/lib/cv-mapper';
+import { prisma } from '@tenminutewebsite/database';
+import { generateWebsiteHtml, ThemeName, WebsiteData } from '@tenminutewebsite/website-engine';
+import { PRICE_SETUP_CENTS } from '@/lib/stripe';
 
 export async function POST(req: NextRequest) {
   try {
-    const { cvData: rawCvData, coverLetterData: rawCl, email, theme } = await req.json() as {
-      cvData: Record<string, unknown>;
-      coverLetterData?: Record<string, unknown>;
+    const { websiteData, email, theme } = await req.json() as {
+      websiteData: WebsiteData;
       email?: string;
       theme: ThemeName;
     };
 
-    if (!rawCvData) return NextResponse.json({ error: 'cvData required' }, { status: 400 });
+    if (!websiteData) return NextResponse.json({ error: 'websiteData required' }, { status: 400 });
 
-    const themeName: ThemeName = theme ?? 'classic';
-    const resolvedTheme = getTheme(themeName);
-    const cvData = toCVData(rawCvData, themeName);
-    const coverLetterData = rawCl ? toCoverLetterData(rawCl, rawCvData, themeName) : undefined;
+    const themeName: ThemeName = theme ?? websiteData.theme ?? 'minimal';
 
     // Build watermarked HTML preview
-    const cvHtml = buildCVHtml(cvData, resolvedTheme, true);
-    const clHtml = coverLetterData ? buildCoverLetterHtml(coverLetterData, resolvedTheme, true) : null;
+    const previewHtml = generateWebsiteHtml({ ...websiteData, theme: themeName }, true);
 
-    // Determine pricing
+    const amountCents = PRICE_SETUP_CENTS;
+
     let user = email ? await prisma.user.findUnique({ where: { email } }) : null;
-    const isReturning = !!user?.stripeCustomerId;
-    const amountCents = isReturning ? PRICE_REGENERATE_CENTS : PRICE_BUNDLE_CENTS;
 
     if (email && !user) {
       user = await prisma.user.create({ data: { email } });
     }
 
-    // Store generation record (unpaid) — Stripe checkout created separately on demand
     const generation = await prisma.generation.create({
       data: {
         userId: user?.id,
         anonymousEmail: !user && email ? email : undefined,
-        type: coverLetterData ? 'BUNDLE' : 'RESUME',
-        cvDataJson: { cvData: rawCvData, coverLetterData: rawCl } as object,
-        htmlContent: cvHtml,
+        websiteDataJson: websiteData as object,
+        htmlContent: previewHtml,
         theme: themeName,
+        websiteType: websiteData.websiteType,
         amountCents,
       },
     });
@@ -49,8 +41,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({
       generationId: generation.id,
       downloadToken: generation.downloadToken,
-      previewHtml: cvHtml,
-      previewCoverLetterHtml: clHtml,
+      previewHtml,
       amountCents,
     });
   } catch (err) {

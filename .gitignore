@@ -1,9 +1,9 @@
-node_modules/
-dist/
-.next/
-*.env
+node_modules
+.next
+dist
+.turbo
+*.vercel
 .env.local
-.turbo/
-*.pdf
-*.log
-.vercel
+.env.vercel
+.env*.local
+*.tsbuildinfo

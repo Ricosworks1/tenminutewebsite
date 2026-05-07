@@ -32,15 +32,13 @@ export async function POST(req: NextRequest) {
 
     const { reply } = await upstream.json() as { reply: string };
 
-    const cvData = extractJsonBlock(reply, 'cvdata');
-    const coverLetterData = extractJsonBlock(reply, 'coverletterdata');
+    const websiteData = extractJsonBlock(reply, 'websitedata');
 
     const displayReply = reply
-      .replace(/```cvdata[\s\S]*?```/g, '')
-      .replace(/```coverletterdata[\s\S]*?```/g, '')
+      .replace(/```websitedata[\s\S]*?```/g, '')
       .trim();
 
-    return NextResponse.json({ reply: displayReply, cvData, coverLetterData });
+    return NextResponse.json({ reply: displayReply, websiteData });
   } catch (err) {
     console.error('chat route error:', err);
     return NextResponse.json({ error: 'Internal error' }, { status: 500 });

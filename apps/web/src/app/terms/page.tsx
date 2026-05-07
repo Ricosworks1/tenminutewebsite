@@ -5,10 +5,10 @@ export default function TermsPage() {
     <main className="min-h-screen bg-white">
       <nav className="border-b border-gray-100 px-8 py-4 flex justify-between items-center">
         <Link href="/" className="font-light text-2xl tracking-wide">
-          TenMinuteCV<span className="text-[#b43232]">.</span>
+          10MinuteWebsite<span className="text-blue-600">.</span>
         </Link>
-        <Link href="/create" className="bg-[#b43232] text-white px-5 py-2 rounded-lg text-sm font-semibold hover:bg-[#9a2a2a] transition-colors">
-          Build My CV
+        <Link href="/create" className="bg-blue-600 text-white px-5 py-2 rounded-lg text-sm font-semibold hover:bg-blue-700 transition-colors">
+          Build your website →
         </Link>
       </nav>
 
@@ -21,56 +21,58 @@ export default function TermsPage() {
           <section>
             <h2 className="text-lg font-semibold text-gray-800 mb-3">1. Acceptance of Terms</h2>
             <p className="text-gray-600">
-              By accessing or using <strong>tenminutecv.company</strong> (the "Service"), and in particular by completing a payment, you confirm that you have read, understood, and explicitly agree to be bound by these Terms of Service and our <Link href="/privacy" className="text-[#b43232] underline">Privacy Policy</Link>. If you do not agree, do not use the Service.
+              By accessing or using <strong>10minutewebsite.company</strong> (the "Service"), and in particular by completing a payment, you confirm that you have read, understood, and explicitly agree to be bound by these Terms of Service and our <Link href="/privacy" className="text-blue-600 underline">Privacy Policy</Link>. If you do not agree, do not use the Service.
             </p>
           </section>
 
           <section>
             <h2 className="text-lg font-semibold text-gray-800 mb-3">2. Service Description</h2>
             <p className="text-gray-600">
-              TenMinuteCV is an AI-assisted CV and cover letter generation service. You provide information about your professional background through a conversational interface; the Service generates a formatted CV and optional cover letter in PDF and HTML format.
+              10MinuteWebsite is an AI-assisted website generation service. You provide information about your business through a conversational interface; the Service generates a complete, styled website in HTML format available for immediate download or optional hosted deployment.
             </p>
           </section>
 
           <section>
             <h2 className="text-lg font-semibold text-gray-800 mb-3">3. Payment & No-Refund Policy</h2>
             <p className="text-gray-600 mb-2">
-              The Service is offered on a one-time payment basis:
+              The Service is offered on the following pricing basis:
             </p>
             <ul className="list-disc pl-5 text-gray-600 space-y-1">
-              <li><strong>$5.00 USD</strong> — Full package (CV + cover letter, PDF + HTML, lifetime download access)</li>
-              <li><strong>$0.50 USD</strong> — Re-generation for returning users who provided an email address</li>
+              <li><strong>$25.00 USD</strong> — One-time payment for HTML + ZIP download (lifetime access to your download link)</li>
+              <li><strong>$99.00 USD/month</strong> — Basic Hosting subscription</li>
+              <li><strong>$129.99 USD/month</strong> — Database + Hosting subscription</li>
+              <li><strong>$169.99 USD/month</strong> — Full Service subscription</li>
             </ul>
             <p className="text-gray-600 mt-3">
-              All payments are processed securely by Stripe. <strong>All sales are final. No refunds are provided</strong> once the PDF has been generated and made available for download. By completing payment you acknowledge this policy.
+              All payments are processed securely by Stripe. <strong>All sales are final. No refunds are provided</strong> once the website has been generated and made available for download. Monthly subscriptions may be cancelled at any time; cancellation takes effect at the end of the billing period. By completing payment you acknowledge this policy.
             </p>
           </section>
 
           <section>
             <h2 className="text-lg font-semibold text-gray-800 mb-3">4. Your Content</h2>
             <p className="text-gray-600">
-              You retain full ownership of the information you provide and of the CV documents generated for you. By using the Service you grant TenMinuteCV a limited licence to process your content solely for the purpose of generating and delivering your documents. We do not sell, share, or use your personal data for any purpose other than operating the Service.
+              You retain full ownership of the information you provide and of the website files generated for you. By using the Service you grant 10MinuteWebsite a limited licence to process your content solely for the purpose of generating and delivering your website. We do not sell, share, or use your personal data for any purpose other than operating the Service.
             </p>
           </section>
 
           <section>
             <h2 className="text-lg font-semibold text-gray-800 mb-3">5. Acceptable Use</h2>
             <p className="text-gray-600">
-              You agree not to use the Service to submit false, misleading, or fraudulent information, to attempt to circumvent payment, or to reverse-engineer or scrape the Service. We reserve the right to terminate access for violations of these terms.
+              You agree not to use the Service to generate websites containing illegal, harmful, or fraudulent content, to attempt to circumvent payment, or to reverse-engineer or scrape the Service. We reserve the right to terminate access for violations of these terms.
             </p>
           </section>
 
           <section>
             <h2 className="text-lg font-semibold text-gray-800 mb-3">6. Disclaimer of Warranties</h2>
             <p className="text-gray-600">
-              The Service is provided "as is" without warranties of any kind. We do not guarantee that the generated CV will result in employment outcomes. You are responsible for reviewing and verifying the accuracy of all generated content before submitting it to third parties.
+              The Service is provided "as is" without warranties of any kind. We do not guarantee specific outcomes from publishing your generated website. You are responsible for reviewing and verifying the accuracy of all generated content before publishing it.
             </p>
           </section>
 
           <section>
             <h2 className="text-lg font-semibold text-gray-800 mb-3">7. Limitation of Liability</h2>
             <p className="text-gray-600">
-              To the maximum extent permitted by Swiss law, TenMinuteCV's total liability for any claim arising out of or relating to the Service shall not exceed the amount you paid for the transaction giving rise to the claim.
+              To the maximum extent permitted by Swiss law, 10MinuteWebsite's total liability for any claim arising out of or relating to the Service shall not exceed the amount you paid for the transaction giving rise to the claim.
             </p>
           </section>
 
@@ -91,7 +93,7 @@ export default function TermsPage() {
           <section>
             <h2 className="text-lg font-semibold text-gray-800 mb-3">10. Contact</h2>
             <p className="text-gray-600">
-              For any questions regarding these Terms, please contact us at <a href="mailto:admin@shinrai.space" className="text-[#b43232] underline">admin@shinrai.space</a>.
+              For any questions regarding these Terms, please contact us at <a href="mailto:admin@shinrai.space" className="text-blue-600 underline">admin@shinrai.space</a>.
             </p>
           </section>
 
@@ -99,7 +101,7 @@ export default function TermsPage() {
       </div>
 
       <footer className="border-t border-gray-100 py-8 text-center text-xs text-gray-400 space-x-4">
-        <span>TenMinuteCV</span>
+        <span>© 2026 10MinuteWebsite.company</span>
         <Link href="/terms" className="hover:text-gray-600">Terms</Link>
         <Link href="/privacy" className="hover:text-gray-600">Privacy</Link>
       </footer>

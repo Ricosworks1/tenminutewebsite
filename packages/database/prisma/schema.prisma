@@ -8,12 +8,12 @@ datasource db {
 }
 
 model User {
-  id               String       @id @default(cuid())
-  email            String       @unique
-  stripeCustomerId String?      @unique
-  createdAt        DateTime     @default(now())
+  id               String         @id @default(cuid())
+  email            String         @unique
+  stripeCustomerId String?        @unique
+  createdAt        DateTime       @default(now())
   generations      Generation[]
-  magicTokens      MagicToken[]
+  subscriptions    Subscription[]
 }
 
 model Generation {
@@ -21,38 +21,42 @@ model Generation {
   userId          String?
   user            User?     @relation(fields: [userId], references: [id])
   anonymousEmail  String?
-  type            GenType
-  cvDataJson      Json
-  htmlContent     String
+  websiteDataJson Json
+  htmlContent     String    @default("")
   downloadToken   String    @unique @default(uuid())
   isPaid          Boolean   @default(false)
   stripePaymentId String?
   amountCents     Int?
-  theme           String    @default("classic")
+  theme           String    @default("minimal")
+  websiteType     String    @default("landing")
   createdAt       DateTime  @default(now())
   expiresAt       DateTime?
 }
 
-model MagicToken {
-  id        String   @id @default(cuid())
-  userId    String
-  user      User     @relation(fields: [userId], references: [id])
-  token     String   @unique @default(cuid())
-  used      Boolean  @default(false)
-  expiresAt DateTime
-  createdAt DateTime @default(now())
+model Subscription {
+  id                   String           @id @default(cuid())
+  userId               String
+  user                 User             @relation(fields: [userId], references: [id])
+  stripeSubscriptionId String           @unique
+  stripePriceId        String
+  plan                 SubscriptionPlan
+  status               String
+  currentPeriodEnd     DateTime?
+  cancelAtPeriodEnd    Boolean          @default(false)
+  createdAt            DateTime         @default(now())
+  updatedAt            DateTime         @updatedAt
 }
 
 model McpApiKey {
-  id          String   @id @default(cuid())
-  key         String   @unique
-  email       String
-  userId      String?
-  createdAt   DateTime @default(now())
+  id        String   @id @default(cuid())
+  key       String   @unique
+  email     String
+  userId    String?
+  createdAt DateTime @default(now())
 }
 
-enum GenType {
-  RESUME
-  COVER_LETTER
-  BUNDLE
+enum SubscriptionPlan {
+  BASIC
+  DATABASE
+  FULL
 }

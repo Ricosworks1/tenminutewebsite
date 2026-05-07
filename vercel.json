@@ -1,6 +1,6 @@
 {
   "framework": "nextjs",
   "installCommand": "npm install && npx prisma generate --schema=packages/database/prisma/schema.prisma",
-  "buildCommand": "cd packages/cv-engine && npx tsc && cd ../.. && cd apps/web && npx next build",
+  "buildCommand": "cd packages/website-engine && npx tsc && cd ../.. && cd apps/web && npx next build",
   "outputDirectory": "apps/web/.next"
 }

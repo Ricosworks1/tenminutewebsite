@@ -1,8 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { stripe } from '@/lib/stripe';
-import { prisma } from '@tenminutecv/database';
-import { buildCVHtml, buildCoverLetterHtml, getTheme, ThemeName } from '@tenminutecv/cv-engine';
-import { toCVData, toCoverLetterData } from '@/lib/cv-mapper';
+import { prisma } from '@tenminutewebsite/database';
+import { generateWebsiteHtml, ThemeName, WebsiteData } from '@tenminutewebsite/website-engine';
 
 export async function POST(req: NextRequest) {
   const body = await req.text();
@@ -17,42 +16,79 @@ export async function POST(req: NextRequest) {
 
   if (event.type === 'checkout.session.completed') {
     const session = event.data.object as {
-      metadata: { downloadToken: string };
+      mode: string;
+      metadata: { downloadToken: string; plan?: string };
       customer?: string;
       payment_intent?: string;
+      subscription?: string;
     };
-    const { downloadToken } = session.metadata;
 
-    const generation = await prisma.generation.findUnique({ where: { downloadToken } });
-    if (!generation) return NextResponse.json({ received: true });
+    const { downloadToken, plan } = session.metadata;
 
-    const { cvData: rawCvData, coverLetterData: rawCl } = generation.cvDataJson as {
-      cvData: Record<string, unknown>;
-      coverLetterData?: Record<string, unknown>;
-    };
-    const themeName = generation.theme as ThemeName;
-    const theme = getTheme(themeName);
+    if (session.mode === 'payment') {
+      const generation = await prisma.generation.findUnique({ where: { downloadToken } });
+      if (!generation) return NextResponse.json({ received: true });
 
-    const cvData = toCVData(rawCvData, themeName);
-    const clData = rawCl ? toCoverLetterData(rawCl, rawCvData, themeName) : undefined;
+      const websiteData = generation.websiteDataJson as WebsiteData;
+      const themeName = (generation.theme ?? websiteData.theme ?? 'minimal') as ThemeName;
 
-    // Build unwatermarked HTML — fast, no Puppeteer
-    const cvHtml = buildCVHtml(cvData, theme, false);
-    const clHtml = clData ? buildCoverLetterHtml(clData, theme, false) : null;
+      const finalHtml = generateWebsiteHtml({ ...websiteData, theme: themeName }, false);
 
-    if (generation.userId && session.customer) {
-      await prisma.user.update({
-        where: { id: generation.userId },
-        data: { stripeCustomerId: session.customer },
+      if (generation.userId && session.customer) {
+        await prisma.user.update({
+          where: { id: generation.userId },
+          data: { stripeCustomerId: session.customer },
+        });
+      }
+
+      await prisma.generation.update({
+        where: { downloadToken },
+        data: {
+          isPaid: true,
+          stripePaymentId: session.payment_intent ?? null,
+          htmlContent: finalHtml,
+        },
       });
     }
 
-    await prisma.generation.update({
-      where: { downloadToken },
+    if (session.mode === 'subscription' && session.subscription) {
+      const generation = await prisma.generation.findUnique({ where: { downloadToken } });
+
+      const userId = generation?.userId ?? null;
+      const stripeSubscriptionId = session.subscription;
+      const planName = (plan ?? 'BASIC') as 'BASIC' | 'DATABASE' | 'FULL';
+
+      await prisma.subscription.create({
+        data: {
+          userId,
+          stripeSubscriptionId,
+          plan: planName,
+          status: 'active',
+          stripeCustomerId: session.customer ?? null,
+        },
+      });
+    }
+  }
+
+  if (event.type === 'customer.subscription.deleted') {
+    const sub = event.data.object as { id: string };
+    await prisma.subscription.updateMany({
+      where: { stripeSubscriptionId: sub.id },
+      data: { status: 'canceled' },
+    });
+  }
+
+  if (event.type === 'customer.subscription.updated') {
+    const sub = event.data.object as {
+      id: string;
+      status: string;
+      current_period_end: number;
+    };
+    await prisma.subscription.updateMany({
+      where: { stripeSubscriptionId: sub.id },
       data: {
-        isPaid: true,
-        stripePaymentId: session.payment_intent ?? null,
-        htmlContent: JSON.stringify({ cvHtml, clHtml }),
+        status: sub.status,
+        currentPeriodEnd: new Date(sub.current_period_end * 1000),
       },
     });
   }

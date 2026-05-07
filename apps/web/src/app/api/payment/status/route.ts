@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { prisma } from '@tenminutecv/database';
-import { buildCVHtml, buildCoverLetterHtml, getTheme, ThemeName } from '@tenminutecv/cv-engine';
-import { toCVData, toCoverLetterData } from '@/lib/cv-mapper';
+import { prisma } from '@tenminutewebsite/database';
+import { generateWebsiteHtml, ThemeName, WebsiteData } from '@tenminutewebsite/website-engine';
 
 export async function GET(req: NextRequest) {
   const token = req.nextUrl.searchParams.get('token');
@@ -13,8 +12,7 @@ export async function GET(req: NextRequest) {
   if (!generation) return NextResponse.json({ error: 'Not found' }, { status: 404 });
 
   if (generation.isPaid) {
-    const stored = JSON.parse(generation.htmlContent) as { clHtml?: string | null };
-    return NextResponse.json({ ready: true, hasCoverLetter: !!stored.clHtml });
+    return NextResponse.json({ ready: true });
   }
 
   // Not paid in DB — verify directly with Stripe if we have a session ID
@@ -33,33 +31,25 @@ export async function GET(req: NextRequest) {
         };
 
         if (session.payment_status === 'paid' && session.metadata?.downloadToken === token) {
-          // Payment confirmed — rebuild HTML and mark paid (webhook may have failed/delayed)
-          const { cvData: rawCvData, coverLetterData: rawCl } = generation.cvDataJson as {
-            cvData: Record<string, unknown>;
-            coverLetterData?: Record<string, unknown>;
-          };
-          const themeName = generation.theme as ThemeName;
-          const theme = getTheme(themeName);
+          const websiteData = generation.websiteDataJson as WebsiteData;
+          const themeName = (generation.theme ?? websiteData.theme ?? 'minimal') as ThemeName;
 
-          const cvData = toCVData(rawCvData, themeName);
-          const clData = rawCl ? toCoverLetterData(rawCl, rawCvData, themeName) : undefined;
-          const cvHtml = buildCVHtml(cvData, theme, false);
-          const clHtml = clData ? buildCoverLetterHtml(clData, theme, false) : null;
+          const finalHtml = generateWebsiteHtml({ ...websiteData, theme: themeName }, false);
 
           await prisma.generation.update({
             where: { downloadToken: token },
             data: {
               isPaid: true,
               stripePaymentId: session.payment_intent ?? null,
-              htmlContent: JSON.stringify({ cvHtml, clHtml }),
+              htmlContent: finalHtml,
             },
           });
 
-          return NextResponse.json({ ready: true, hasCoverLetter: !!clHtml });
+          return NextResponse.json({ ready: true });
         }
       }
     }
   }
 
-  return NextResponse.json({ ready: false, hasCoverLetter: false });
+  return NextResponse.json({ ready: false });
 }

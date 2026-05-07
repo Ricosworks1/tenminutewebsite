@@ -1,6 +1,5 @@
 {
-  "name": "tenminutecv",
-  "version": "1.0.0",
+  "name": "tenminutewebsite",
   "private": true,
   "workspaces": [
     "apps/*",

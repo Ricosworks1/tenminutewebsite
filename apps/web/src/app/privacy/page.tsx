@@ -5,10 +5,10 @@ export default function PrivacyPage() {
     <main className="min-h-screen bg-white">
       <nav className="border-b border-gray-100 px-8 py-4 flex justify-between items-center">
         <Link href="/" className="font-light text-2xl tracking-wide">
-          TenMinuteCV<span className="text-[#b43232]">.</span>
+          10MinuteWebsite<span className="text-blue-600">.</span>
         </Link>
-        <Link href="/create" className="bg-[#b43232] text-white px-5 py-2 rounded-lg text-sm font-semibold hover:bg-[#9a2a2a] transition-colors">
-          Build My CV
+        <Link href="/create" className="bg-blue-600 text-white px-5 py-2 rounded-lg text-sm font-semibold hover:bg-blue-700 transition-colors">
+          Build your website →
         </Link>
       </nav>
 
@@ -21,7 +21,7 @@ export default function PrivacyPage() {
           <section>
             <h2 className="text-lg font-semibold text-gray-800 mb-3">1. Who We Are</h2>
             <p className="text-gray-600">
-              TenMinuteCV operates the website at <strong>tenminutecv.company</strong>. For questions regarding your data, contact us at <a href="mailto:admin@shinrai.space" className="text-[#b43232] underline">admin@shinrai.space</a>. We are the data controller for the personal data described in this policy.
+              10MinuteWebsite operates the website at <strong>10minutewebsite.company</strong>. For questions regarding your data, contact us at <a href="mailto:admin@shinrai.space" className="text-blue-600 underline">admin@shinrai.space</a>. We are the data controller for the personal data described in this policy.
             </p>
           </section>
 
@@ -29,8 +29,8 @@ export default function PrivacyPage() {
             <h2 className="text-lg font-semibold text-gray-800 mb-3">2. What Data We Collect</h2>
             <p className="text-gray-600 mb-2">We collect only what is necessary to provide the Service:</p>
             <ul className="list-disc pl-5 text-gray-600 space-y-2">
-              <li><strong>CV content</strong> — the professional information you share during the chat (name, work history, education, skills, etc.)</li>
-              <li><strong>Email address</strong> (optional) — if you provide one, it is used exclusively to enable re-download and discounted re-generation for returning users</li>
+              <li><strong>Website content</strong> — the business information you share during the chat (business name, description, services, contact details, etc.)</li>
+              <li><strong>Email address</strong> (optional) — if you provide one, it is used exclusively to deliver your download link</li>
               <li><strong>Payment data</strong> — processed entirely by Stripe; we never see or store your card details</li>
               <li><strong>Technical data</strong> — standard server logs (IP address, browser type) retained for security purposes only</li>
             </ul>
@@ -39,7 +39,7 @@ export default function PrivacyPage() {
           <section>
             <h2 className="text-lg font-semibold text-gray-800 mb-3">3. Why We Save Your Information</h2>
             <p className="text-gray-600">
-              For your convenience, we store your CV data and generated documents so that you can re-download them at any time using your unique download link, and so that returning users with an email address benefit from the reduced $0.50 re-generation price. <strong>We do not use your data for marketing, profiling, or any purpose beyond operating the Service.</strong> Your information is never sold or shared with third parties except as described in Section 5.
+              For your convenience, we store your website data and generated files so that you can re-download them at any time using your unique download link. <strong>We do not use your data for marketing, profiling, or any purpose beyond operating the Service.</strong> Your information is never sold or shared with third parties except as described in Section 5.
             </p>
           </section>
 
@@ -57,14 +57,14 @@ export default function PrivacyPage() {
               <li><strong>Stripe</strong> — payment processing</li>
               <li><strong>Vercel</strong> — website hosting</li>
               <li><strong>Railway</strong> — database hosting</li>
-              <li><strong>Anthropic</strong> — AI language model used to assist in generating your CV content</li>
+              <li><strong>Anthropic</strong> — AI language model used to assist in generating your website content</li>
             </ul>
           </section>
 
           <section>
             <h2 className="text-lg font-semibold text-gray-800 mb-3">6. Data Retention</h2>
             <p className="text-gray-600">
-              Your generated documents and associated CV data are retained as long as your download link is active, to allow re-downloads. You may request deletion at any time and we will remove your data within 30 days.
+              Your generated website files and associated data are retained as long as your download link is active, to allow re-downloads. You may request deletion at any time and we will remove your data within 30 days.
             </p>
           </section>
 
@@ -79,7 +79,7 @@ export default function PrivacyPage() {
               <li>Lodge a complaint with the relevant supervisory authority</li>
             </ul>
             <p className="text-gray-600 mt-3">
-              To exercise any of these rights, email us at <a href="mailto:admin@shinrai.space" className="text-[#b43232] underline">admin@shinrai.space</a>.
+              To exercise any of these rights, email us at <a href="mailto:admin@shinrai.space" className="text-blue-600 underline">admin@shinrai.space</a>.
             </p>
           </section>
 
@@ -101,7 +101,7 @@ export default function PrivacyPage() {
       </div>
 
       <footer className="border-t border-gray-100 py-8 text-center text-xs text-gray-400 space-x-4">
-        <span>TenMinuteCV</span>
+        <span>© 2026 10MinuteWebsite.company</span>
         <Link href="/terms" className="hover:text-gray-600">Terms</Link>
         <Link href="/privacy" className="hover:text-gray-600">Privacy</Link>
       </footer>

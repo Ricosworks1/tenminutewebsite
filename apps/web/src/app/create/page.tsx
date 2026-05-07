@@ -1,46 +1,41 @@
 'use client';
 import { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
-import ReactMarkdown from 'react-markdown';
-import { ThemeName } from '@tenminutecv/cv-engine';
+import { Message } from '@/lib/claude';
 
-interface Message {
-  role: 'user' | 'assistant';
-  content: string;
-}
+type ThemeName = 'minimal' | 'bold' | 'elegant' | 'tech' | 'warm' | 'dark';
 
 const THEMES: { name: ThemeName; label: string; color: string }[] = [
-  { name: 'classic', label: 'Classic Red', color: '#b43232' },
-  { name: 'navy', label: 'Navy', color: '#1a3a5c' },
-  { name: 'emerald', label: 'Emerald', color: '#1a5c3a' },
-  { name: 'slate', label: 'Slate', color: '#2c3e50' },
-  { name: 'warm', label: 'Warm Brown', color: '#7b3f00' },
-  { name: 'midnight', label: 'Midnight', color: '#1a1a2e' },
+  { name: 'minimal', label: 'Minimal', color: '#6b7280' },
+  { name: 'bold', label: 'Bold', color: '#dc2626' },
+  { name: 'elegant', label: 'Elegant', color: '#1e3a5f' },
+  { name: 'tech', label: 'Tech', color: '#0891b2' },
+  { name: 'warm', label: 'Warm', color: '#d97706' },
+  { name: 'dark', label: 'Dark', color: '#6d28d9' },
 ];
 
-const WELCOME = `Hi! I'm here to build your CV in minutes. No forms — just tell me about yourself.
+const WELCOME = `Hi! I'm here to build your website in minutes. No templates, no drag-and-drop — just tell me about your business.
 
-Start anywhere: your name, what you do, where you've worked. I'll ask follow-up questions to fill the gaps.`;
+What kind of site do you need, and what does your business do?`;
 
 export default function CreatePage() {
   const [messages, setMessages] = useState<Message[]>([
     { role: 'assistant', content: WELCOME },
   ]);
   const [input, setInput] = useState('');
-  const [loading, setLoading] = useState(false);
-  const [theme, setTheme] = useState<ThemeName>('classic');
+  const [isGenerating, setIsGenerating] = useState(false);
+  const [theme, setTheme] = useState<ThemeName>('minimal');
   const [email, setEmail] = useState('');
-  const [cvData, setCvData] = useState<object | null>(null);
-  const [coverLetterData, setCoverLetterData] = useState<object | null>(null);
-  const [checkoutUrl, setCheckoutUrl] = useState<string | null>(null);
-  const [downloadToken, setDownloadToken] = useState<string | null>(null);
+  const [websiteData, setWebsiteData] = useState<object | null>(null);
   const [previewHtml, setPreviewHtml] = useState<string | null>(null);
-  const [generating, setGenerating] = useState(false);
+  const [downloadToken, setDownloadToken] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
   const [checkingOut, setCheckingOut] = useState(false);
   const [generateError, setGenerateError] = useState<string | null>(null);
+  const [showPay, setShowPay] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
 
-  const isComplete = !!cvData;
+  const isComplete = !!websiteData;
   const isPreviewed = !!previewHtml;
 
   useEffect(() => {
@@ -65,8 +60,7 @@ export default function CreatePage() {
       if (data.reply) {
         setMessages(prev => [...prev, { role: 'assistant', content: data.reply }]);
       }
-      if (data.cvData) setCvData(data.cvData);
-      if (data.coverLetterData) setCoverLetterData(data.coverLetterData);
+      if (data.websiteData) setWebsiteData(data.websiteData);
     } catch {
       setMessages(prev => [...prev, { role: 'assistant', content: 'Something went wrong. Please try again.' }]);
     } finally {
@@ -75,14 +69,14 @@ export default function CreatePage() {
   }
 
   async function generatePreview() {
-    if (!cvData || generating) return;
-    setGenerating(true);
+    if (!websiteData || isGenerating) return;
+    setIsGenerating(true);
     setGenerateError(null);
     try {
       const res = await fetch('/api/generate', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ cvData, coverLetterData, email: email || undefined, theme }),
+        body: JSON.stringify({ websiteData, email: email || undefined, theme }),
       });
       const data = await res.json();
       if (!res.ok) {
@@ -91,10 +85,11 @@ export default function CreatePage() {
       }
       setPreviewHtml(data.previewHtml);
       setDownloadToken(data.downloadToken);
+      setShowPay(true);
     } catch {
       setGenerateError('Network error. Please try again.');
     } finally {
-      setGenerating(false);
+      setIsGenerating(false);
     }
   }
 
@@ -113,7 +108,6 @@ export default function CreatePage() {
         return;
       }
       if (data.checkoutUrl) {
-        setCheckoutUrl(data.checkoutUrl);
         window.location.href = data.checkoutUrl;
       }
     } catch {
@@ -128,16 +122,14 @@ export default function CreatePage() {
   return (
     <div className="h-screen bg-gray-50 flex overflow-hidden">
 
-      {/* ── Sidebar ── */}
       <aside className="w-64 bg-white border-r border-gray-100 flex flex-col flex-shrink-0">
         <div className="p-5 border-b border-gray-100">
-          <span className="font-light text-lg tracking-wide">
-            TenMinuteCV<span style={{ color: accentColor }}>.</span>
-          </span>
+          <Link href="/" className="font-light text-lg tracking-wide">
+            10MinuteWebsite<span style={{ color: accentColor }}>.</span>
+          </Link>
         </div>
 
         <div className="flex-1 overflow-y-auto p-5 space-y-6">
-          {/* Theme */}
           <div>
             <p className="text-xs uppercase tracking-widest text-gray-400 mb-3">Theme</p>
             <div className="grid grid-cols-3 gap-2">
@@ -155,7 +147,6 @@ export default function CreatePage() {
             </div>
           </div>
 
-          {/* Email */}
           <div>
             <p className="text-xs uppercase tracking-widest text-gray-400 mb-2">Your email</p>
             <input
@@ -167,24 +158,17 @@ export default function CreatePage() {
               className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-gray-400 disabled:bg-gray-50 disabled:text-gray-400"
             />
             <p className="text-xs text-gray-400 mt-1.5 leading-snug">
-              Re-generate later for <strong>$0.50</strong> instead of $5
+              Optional — to receive your download link
             </p>
           </div>
 
-          {/* Progress */}
           <div className="space-y-2">
             <p className="text-xs uppercase tracking-widest text-gray-400 mb-2">Progress</p>
             <div className={`text-xs flex items-center gap-2 ${isComplete ? 'text-green-600 font-medium' : 'text-gray-400'}`}>
               <span className={`w-4 h-4 rounded-full border flex items-center justify-center text-[10px] flex-shrink-0 ${isComplete ? 'bg-green-500 border-green-500 text-white' : 'border-gray-300'}`}>
                 {isComplete ? '✓' : ''}
               </span>
-              CV data collected
-            </div>
-            <div className={`text-xs flex items-center gap-2 ${coverLetterData ? 'text-green-600 font-medium' : 'text-gray-400'}`}>
-              <span className={`w-4 h-4 rounded-full border flex items-center justify-center text-[10px] flex-shrink-0 ${coverLetterData ? 'bg-green-500 border-green-500 text-white' : 'border-gray-300'}`}>
-                {coverLetterData ? '✓' : ''}
-              </span>
-              Cover letter ready
+              Website info collected
             </div>
             <div className={`text-xs flex items-center gap-2 ${isPreviewed ? 'text-green-600 font-medium' : 'text-gray-400'}`}>
               <span className={`w-4 h-4 rounded-full border flex items-center justify-center text-[10px] flex-shrink-0 ${isPreviewed ? 'bg-green-500 border-green-500 text-white' : 'border-gray-300'}`}>
@@ -192,20 +176,22 @@ export default function CreatePage() {
               </span>
               Preview generated
             </div>
+            <div className={`text-xs flex items-center gap-2 text-gray-400`}>
+              <span className="w-4 h-4 rounded-full border border-gray-300 flex items-center justify-center text-[10px] flex-shrink-0" />
+              Payment & download
+            </div>
           </div>
         </div>
 
-        {/* Footer links */}
         <div className="px-5 pb-2 flex gap-3 justify-center">
           <Link href="/terms" className="text-[10px] text-gray-400 hover:text-gray-600">Terms</Link>
           <Link href="/privacy" className="text-[10px] text-gray-400 hover:text-gray-600">Privacy</Link>
         </div>
 
-        {/* Bottom CTA */}
         <div className="p-5 border-t border-gray-100">
           {!isComplete && (
             <p className="text-xs text-gray-400 text-center leading-snug">
-              Keep chatting — I'll let you know when your CV is ready.
+              Keep chatting — I'll let you know when your site is ready to preview.
             </p>
           )}
 
@@ -213,17 +199,17 @@ export default function CreatePage() {
             <div className="space-y-2">
               <button
                 onClick={generatePreview}
-                disabled={generating}
+                disabled={isGenerating}
                 style={{ backgroundColor: accentColor }}
                 className="w-full text-white py-3 rounded-xl font-semibold text-sm hover:opacity-90 transition-opacity disabled:opacity-50 flex items-center justify-center gap-2"
               >
-                {generating ? (
+                {isGenerating ? (
                   <>
                     <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
                     Building preview…
                   </>
                 ) : (
-                  '👁 Preview my CV — free'
+                  'Preview my site — free'
                 )}
               </button>
               {generateError && (
@@ -241,22 +227,18 @@ export default function CreatePage() {
             >
               {checkingOut ? (
                 <><span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />Opening checkout…</>
-              ) : 'Pay $5 — Download PDF'}
+              ) : 'Pay $25 — Download site'}
             </button>
           )}
         </div>
       </aside>
 
-      {/* ── Chat ── */}
       <main className="flex-1 flex flex-col min-w-0">
-        {/* Messages */}
         <div className="flex-1 overflow-y-auto p-6 space-y-4">
           {messages.map((msg, i) => (
             <div key={i} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
-              <div className={msg.role === 'user' ? 'chat-bubble-user' : 'chat-bubble-ai'}>
-                <div className="text-sm prose prose-sm max-w-none">
-                  <ReactMarkdown>{msg.content}</ReactMarkdown>
-                </div>
+              <div className={msg.role === 'user' ? 'bg-blue-600 text-white rounded-2xl rounded-tr-sm px-4 py-3 max-w-[80%] ml-auto' : 'chat-bubble-ai'}>
+                <div className="text-sm whitespace-pre-wrap">{msg.content}</div>
               </div>
             </div>
           ))}
@@ -273,12 +255,11 @@ export default function CreatePage() {
             </div>
           )}
 
-          {/* CV Ready banner */}
           {isComplete && !isPreviewed && (
             <div className="flex justify-center">
               <div className="bg-green-50 border border-green-200 rounded-2xl px-5 py-4 text-center max-w-sm">
-                <p className="text-sm font-semibold text-green-800 mb-1">🎉 Your CV is ready!</p>
-                <p className="text-xs text-green-600">Click <strong>Preview my CV</strong> in the sidebar to see it — free, no payment yet.</p>
+                <p className="text-sm font-semibold text-green-800 mb-1">Your site is ready to preview!</p>
+                <p className="text-xs text-green-600">Click <strong>Preview my site</strong> in the sidebar to see it — free, no payment yet.</p>
               </div>
             </div>
           )}
@@ -286,8 +267,8 @@ export default function CreatePage() {
           {isPreviewed && (
             <div className="flex justify-center">
               <div className="bg-blue-50 border border-blue-200 rounded-2xl px-5 py-4 text-center max-w-sm">
-                <p className="text-sm font-semibold text-blue-800 mb-1">Looking good! 👉</p>
-                <p className="text-xs text-blue-600">Check the preview panel. When you're happy, click <strong>Pay $5 — Download PDF</strong>.</p>
+                <p className="text-sm font-semibold text-blue-800 mb-1">Looking good!</p>
+                <p className="text-xs text-blue-600">Check the preview panel. When you're happy, click <strong>Pay $25 — Download site</strong>.</p>
               </div>
             </div>
           )}
@@ -295,12 +276,11 @@ export default function CreatePage() {
           <div ref={bottomRef} />
         </div>
 
-        {/* Input */}
         <div className="border-t border-gray-100 bg-white p-4">
           {isComplete ? (
             <div className="max-w-3xl mx-auto flex items-center gap-3">
               <div className="flex-1 border border-gray-200 rounded-xl px-4 py-3 text-sm text-gray-400 bg-gray-50">
-                CV complete — see sidebar to preview ✓
+                Website info collected — see sidebar to preview ✓
               </div>
             </div>
           ) : (
@@ -309,7 +289,7 @@ export default function CreatePage() {
                 value={input}
                 onChange={e => setInput(e.target.value)}
                 onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); } }}
-                placeholder="Tell me about yourself…"
+                placeholder="Describe your business…"
                 rows={2}
                 className="flex-1 border border-gray-200 rounded-xl px-4 py-3 text-sm resize-none focus:outline-none focus:border-gray-400"
               />
@@ -326,9 +306,8 @@ export default function CreatePage() {
         </div>
       </main>
 
-      {/* ── Preview panel ── */}
       {previewHtml && (
-        <div className="w-[440px] flex-shrink-0 bg-white border-l border-gray-200 flex flex-col">
+        <div className="w-[480px] flex-shrink-0 bg-white border-l border-gray-200 flex flex-col">
           <div className="px-4 py-3 border-b border-gray-100 flex items-center justify-between flex-shrink-0">
             <div>
               <span className="text-sm font-medium text-gray-800">Preview</span>
@@ -340,14 +319,14 @@ export default function CreatePage() {
               style={{ backgroundColor: accentColor }}
               className="text-white text-xs px-3 py-1.5 rounded-lg font-semibold hover:opacity-90 transition-opacity disabled:opacity-50"
             >
-              {checkingOut ? 'Opening…' : 'Pay $5 →'}
+              {checkingOut ? 'Opening…' : 'Pay $25 →'}
             </button>
           </div>
           <iframe
             srcDoc={previewHtml}
             className="flex-1 w-full"
             style={{ border: 'none' }}
-            title="CV Preview"
+            title="Website Preview"
           />
         </div>
       )}
